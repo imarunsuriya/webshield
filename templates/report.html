@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+          <div>
+            <h4 class="mb-1">Scan Report</h4>
+            {% if when %}<div class="text-body-secondary small">Scanned: {{ when.strftime('%Y-%m-%d %H:%M') }} UTC</div>{% endif %}
+          </div>
+          <div class="w-100 w-md-50" style="min-width:260px;">
+            <label class="form-label mb-1">Security Score</label>
+            <div class="progress" role="progressbar" aria-label="Score" aria-valuenow="{{ report.score }}" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-bar bg-success" style="width: {{ report.score }}%;">{{ report.score }}/100</div>
+            </div>
+          </div>
+        </div>
+        <hr>
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <div class="row row-cols-1 gy-2">
+              <div class="col">
+                <div class="d-flex justify-content-between">
+                  <div class="text-body-secondary">Input</div>
+                  <div class="text-mono">{{ report.input }}</div>
+                </div>
+              </div>
+              <div class="col">
+                <div class="d-flex justify-content-between">
+                  <div class="text-body-secondary">Final URL</div>
+                  <div class="text-mono">{{ report.final_url }}</div>
+                </div>
+              </div>
+              <div class="col">
+                <div class="d-flex justify-content-between">
+                  <div class="text-body-secondary">Status</div>
+                  <div>
+                    {% if report.status %}
+                      <span class="badge rounded-pill {% if 200 <= report.status < 400 %}text-bg-success{% else %}text-bg-warning{% endif %}">{{ report.status }}</span>
+                    {% else %}
+                      <span class="badge rounded-pill text-bg-secondary">N/A</span>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+              <div class="col">
+                <div class="d-flex justify-content-between">
+                  <div class="text-body-secondary">Time</div>
+                  <div><span class="badge text-bg-primary">{{ report.response_time_ms }} ms</span></div>
+                </div>
+              </div>
+              {% if report.error %}
+              <div class="col">
+                <div class="d-flex justify-content-between">
+                  <div class="text-body-secondary">Request</div>
+                  <div class="text-danger text-end">{{ report.error }}</div>
+                </div>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="col-12 col-md-6">
+            <div class="card bg-light h-100">
+              <div class="card-body">
+                <h6 class="mb-2">TLS Summary</h6>
+                {% if report.tls.ok %}
+                  <div class="small"><span class="text-body-secondary">Version:</span> <span class="text-mono">{{ report.tls.tls_version or "unknown" }}</span></div>
+                  <div class="small"><span class="text-body-secondary">Issuer:</span> <span class="text-mono">{{ report.tls.issuer or "unknown" }}</span></div>
+                  <div class="small"><span class="text-body-secondary">Cert Expiry:</span> <span class="text-mono">{{ report.tls.cert_expiry or "unknown" }}</span></div>
+                {% else %}
+                  <div class="small text-body-secondary">TLS not available or handshake failed. {{ report.tls.error or "" }}</div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div> <!-- row -->
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title mb-3">Security Headers</h5>
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead class="table-light">
+              <tr><th>Header</th><th>Status</th><th>Suggestion</th></tr>
+            </thead>
+            <tbody>
+              {% for f in report.security_headers %}
+              <tr>
+                <td class="text-nowrap">{{ f.name }}</td>
+                <td>
+                  {% if f.present %}
+                    <span class="badge rounded-pill text-bg-success">Present</span>
+                  {% else %}
+                    <span class="badge rounded-pill text-bg-warning">Missing / Weak</span>
+                  {% endif %}
+                </td>
+                <td class="small text-body-secondary">{{ f.suggestion or "-" }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title mb-3">Cookies</h5>
+        {% if report.cookies %}
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead class="table-light"><tr><th>Name</th><th>Secure</th><th>HttpOnly</th><th>SameSite</th></tr></thead>
+            <tbody>
+              {% for c in report.cookies %}
+              <tr>
+                <td class="text-mono">{{ c.cookie }}</td>
+                <td>{{ "✔" if c.secure else "✖" }}</td>
+                <td>{{ "✔" if c.httponly else "✖" }}</td>
+                <td>{{ "✔" if c.samesite else "✖" }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-body-secondary mb-0">No Set-Cookie headers found.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title mb-3">Mixed Content</h5>
+        {% if report.mixed_content.checked %}
+          {% if report.mixed_content.insecure_resources %}
+            <p class="text-danger">Insecure (http://) subresources detected on an HTTPS page:</p>
+            <ul class="small text-mono mb-0">
+              {% for u in report.mixed_content.insecure_resources[:30] %}
+                <li>{{ u }}</li>
+              {% endfor %}
+            </ul>
+            {% if report.mixed_content.insecure_resources|length > 30 %}
+              <p class="text-body-secondary small mb-0">…and {{ report.mixed_content.insecure_resources|length - 30 }} more</p>
+            {% endif %}
+          {% else %}
+            <p class="mb-0">No insecure subresources detected.</p>
+          {% endif %}
+        {% else %}
+          <p class="text-body-secondary mb-0">Not applicable (final URL not HTTPS).</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title mb-3">Directory Listing</h5>
+        {% set dl = report.directory_listing %}
+        {% if dl.open %}
+          <div class="alert alert-warning"><strong>Open directory listings detected.</strong> Disable autoindex and restrict access.</div>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle">
+              <thead class="table-light"><tr><th>Path</th><th>URL</th><th>Status</th><th>Indicator</th></tr></thead>
+              <tbody>
+                {% for it in dl.open %}
+                <tr>
+                  <td class="text-nowrap">{{ it.path }}</td>
+                  <td class="text-mono">{{ it.url }}</td>
+                  <td>{{ it.status }}</td>
+                  <td class="small text-body-secondary">{{ it.indicator }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="mb-0 text-body-secondary">No open directory listings found ({{ dl.tested or 0 }} paths probed).</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <a class="btn btn-outline-secondary" href="{{ url_for('index') }}">← Scan another site</a>
+  </div>
+</div>
+{% endblock %}

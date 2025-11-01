@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+      <h4 class="mb-0">Scan History</h4>
+      <div class="btn-group">
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('export_history_csv') }}">Export CSV</a>
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('export_history_json') }}">Export JSON</a>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>When (UTC)</th>
+            <th>Target</th>
+            <th>Final URL</th>
+            <th>Status</th>
+            <th>Score</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in scans %}
+          <tr>
+            <td class="text-nowrap">{{ (s.created_at or "").strftime("%Y-%m-%d %H:%M") }}</td>
+            <td class="text-mono">{{ s.input_url }}</td>
+            <td class="text-mono">{{ s.final_url or "-" }}</td>
+            <td>
+              {% if s.status %}
+                <span class="badge rounded-pill {% if 200 <= s.status < 400 %}text-bg-success{% else %}text-bg-warning{% endif %}">{{ s.status }}</span>
+              {% else %}
+                <span class="badge rounded-pill text-bg-secondary">N/A</span>
+              {% endif %}
+            </td>
+            <td><span class="badge rounded-pill text-bg-primary">{{ s.score }}</span></td>
+            <td><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('report_detail', scan_id=s.id) }}">View</a></td>
+          </tr>
+          {% endfor %}
+          {% if not scans %}
+          <tr><td colspan="6" class="text-body-secondary">No scans yet.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

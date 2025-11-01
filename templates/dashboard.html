@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <h4 class="mb-0">Analytics Dashboard</h4>
+          <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('history') }}">Open History</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="card-title">Scans & Average Score (14 days)</h5>
+        <canvas id="lineChart" height="120"></canvas>
+        <div class="form-text">Counts (bars) and average scores (line) per day.</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-5">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="card-title">Top Missing Headers</h5>
+        <canvas id="barChart" height="120"></canvas>
+        <div class="form-text">Most frequently missing/weak headers in recent scans.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+(async function(){
+  const resp = await fetch('{{ url_for("api_stats") }}');
+  const data = await resp.json();
+  const labels = data.series.map(d => d.date.slice(5)); // MM-DD
+  const counts = data.series.map(d => d.count);
+  const avgs = data.series.map(d => d.avg_score);
+
+  const ctx1 = document.getElementById('lineChart').getContext('2d');
+  new Chart(ctx1, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { type: 'bar', label: 'Scans', data: counts },
+        { type: 'line', label: 'Avg Score', data: avgs, yAxisID: 'y1', tension: 0.3 }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: { beginAtZero: true, title: { display: true, text: 'Scans' } },
+        y1: { beginAtZero: true, position: 'right', title: { display: true, text: 'Avg Score' }, suggestedMax: 100 }
+      }
+    }
+  });
+
+  const ctx2 = document.getElementById('barChart').getContext('2d');
+  new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels: data.top_missing.map(x => x.name),
+      datasets: [{ label: 'Missing Count', data: data.top_missing.map(x => x.count) }]
+    },
+    options: { responsive: true, indexAxis: 'y' }
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4 align-items-center">
+  <div class="col-12 col-lg-7">
+    <div class="p-4 p-sm-5 bg-light rounded-3 border">
+      <h1 class="display-6 fw-bold mb-2">Scan your website security</h1>
+      <p class="text-body-secondary mb-4">Quick checks for TLS, security headers, cookies, and mixed content.</p>
+      <form method="post" action="{{ url_for('scan') }}">
+        <div class="row g-2">
+          <div class="col-12 col-md">
+            <label for="target_url" class="form-label">Target URL</label>
+            <div class="input-group">
+              <span class="input-group-text d-none d-sm-inline">https://</span>
+              <input id="target_url" name="target_url" class="form-control" placeholder="example.com or https://example.com" required>
+            </div>
+          </div>
+          <div class="col-12 col-md-auto d-grid align-end">
+            <label class="form-label d-none d-md-block">&nbsp;</label>
+            <button type="submit" class="btn btn-primary btn-lg">Run Scan</button>
+          </div>
+        </div>
+      </form>
+      <div class="mt-3 small">
+        <span class="text-body-secondary me-2">Try:</span>
+        <button class="btn btn-sm btn-outline-secondary demo" data-demo="example.com">example.com</button>
+        <button class="btn btn-sm btn-outline-secondary demo" data-demo="python.org">python.org</button>
+        <button class="btn btn-sm btn-outline-secondary demo" data-demo="flask.palletsprojects.com">flask.palletsprojects.com</button>
+      </div>
+      <div class="mt-3">
+        <details>
+          <summary class="fw-semibold">Legal note</summary>
+          <p class="mb-0 text-body-secondary">Run this on websites you own or have permission to test. This tool uses passive HTTP GET requests and metadata checks only.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-5">
+    <div class="row g-3">
+      <div class="col-12">
+        <div class="card h-100">
+          <div class="card-body">
+            <h5 class="card-title">TLS</h5>
+            <p class="card-text text-body-secondary mb-0">Version, issuer, and certificate expiry snapshot.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <h6 class="card-title mb-1">Headers</h6>
+            <p class="card-text text-body-secondary mb-0">HSTS, CSP, X-Frame-Options…</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <h6 class="card-title mb-1">Cookies</h6>
+            <p class="card-text text-body-secondary mb-0">Secure, HttpOnly, SameSite flags check.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

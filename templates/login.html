@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-sm-10 col-md-7 col-lg-5">
+    <div class="card">
+      <div class="card-body">
+        <h4 class="mb-3">Login</h4>
+        <p class="text-body-secondary">Sign in to view History and Exports.</p>
+        <form method="post" class="row g-3">
+          <div class="col-12">
+            <label for="username" class="form-label">Username</label>
+            <input id="username" name="username" class="form-control" required>
+          </div>
+          <div class="col-12">
+            <label for="password" class="form-label">Password</label>
+            <input id="password" type="password" name="password" class="form-control" required>
+          </div>
+          <div class="col-12 d-grid">
+            <button type="submit" class="btn btn-primary btn-lg">Login</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

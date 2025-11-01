@@ -1,0 +1,5 @@
+.text-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; overflow-wrap:anywhere; }
+details summary { cursor: pointer; }
+@media (max-width: 576px) {
+  .display-6 { font-size: 1.7rem; }
+}
